@@ -64,23 +64,31 @@
                     <button type="submit">Hledat</button>
                 </form>
 
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <div class="profile-shortcut">
-                        <span class="profile-avatar">@(User.Identity.Name?.FirstOrDefault() ?? 'R')</span>
-                        <span class="profile-shortcut-text">
-                            <strong>@(User.Identity.Name ?? "Přihlášený čtenář")</strong>
-                            <small>ReadHouse účet</small>
-                        </span>
-                    </div>
-                    <form method="post" asp-page="/Login" asp-page-handler="Logout">
-                        <button class="btn btn-outline-secondary" type="submit">Odhlásit se</button>
-                    </form>
-                }
-                else
-                {
-                    <a class="btn btn-primary" asp-page="/Login">Přihlásit se</a>
-                }
+                <div class="topbar-actions">
+                    <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="false"
+                            aria-label="Zapnout tmavý režim">
+                        <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+                        <span class="theme-toggle-label">Tmavý režim</span>
+                    </button>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="profile-shortcut">
+                            <span class="profile-avatar">@(User.Identity.Name?.FirstOrDefault() ?? 'R')</span>
+                            <span class="profile-shortcut-text">
+                                <strong>@(User.Identity.Name ?? "Přihlášený čtenář")</strong>
+                                <small>ReadHouse účet</small>
+                            </span>
+                        </div>
+                        <form method="post" asp-page="/Login" asp-page-handler="Logout">
+                            <button class="btn btn-outline-secondary" type="submit">Odhlásit se</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary" asp-page="/Login">Přihlásit se</a>
+                    }
+                </div>
             </header>
 
             <main class="page-content">

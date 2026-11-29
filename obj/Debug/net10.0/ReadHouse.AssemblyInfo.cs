@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ReadHouse")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0de1c2ed6a3349009e0c78b80e8dcf1934b55aa8")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+d5028c3273e7a7dc98ae8fa473321902750dd6f0")]
 [assembly: System.Reflection.AssemblyProductAttribute("ReadHouse")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ReadHouse")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

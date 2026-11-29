@@ -7,20 +7,53 @@
 
 @if (Model.CurrentBook != null)
 {
-    <div class="reader-page">
-        <div class="reader-header">
-            <h2>@Model.CurrentBook.Title</h2>
-            <p>@Model.CurrentBook.Author</p>
-        </div>
+    <section class="reader-page" id="reader-page">
+        <header class="reader-header">
+            <div>
+                <h1>@Model.CurrentBook.Title</h1>
+                <p>@Model.CurrentBook.Author</p>
+            </div>
+            <button class="reader-settings-toggle" id="reader-settings-toggle" type="button"
+                    aria-expanded="false" aria-controls="reader-settings">
+                <span aria-hidden="true">Aa</span> Nastavení čtení
+            </button>
+        </header>
+
+        <section class="reader-settings" id="reader-settings" aria-label="Nastavení čtení" hidden>
+            <div class="reader-setting">
+                <label for="reader-font-size">Velikost písma</label>
+                <div class="font-size-control">
+                    <span aria-hidden="true">A</span>
+                    <input id="reader-font-size" type="range" min="14" max="32" step="1" value="18" />
+                    <span class="font-size-large" aria-hidden="true">A</span>
+                    <output id="reader-font-size-value" for="reader-font-size">18 px</output>
+                </div>
+            </div>
+            <div class="reader-setting">
+                <label for="reader-font-family">Typ písma</label>
+                <select id="reader-font-family">
+                    <option value="Georgia, serif">Georgia</option>
+                    <option value="Arial, sans-serif">Arial</option>
+                    <option value="Verdana, sans-serif">Verdana</option>
+                    <option value="system-ui, sans-serif">Systémové</option>
+                </select>
+            </div>
+            <label class="reader-dark-toggle" for="reader-dark-mode">
+                <span><strong>Tmavý režim</strong><small>Šetrnější čtení při slabém světle</small></span>
+                <input id="reader-dark-mode" type="checkbox" />
+                <span class="reader-switch" aria-hidden="true"></span>
+            </label>
+            <p class="reader-settings-status" id="reader-settings-status" role="status" aria-live="polite"></p>
+        </section>
 
         <div class="reader-controls">
-            <button id="prev">Předchozí</button>
-            <span id="page-info">Načítání knihy...</span>
-            <button id="next">Další</button>
+            <button id="prev" type="button" aria-label="Předchozí stránka">‹</button>
+            <span id="page-info" role="status">Načítání knihy...</span>
+            <button id="next" type="button" aria-label="Další stránka">›</button>
         </div>
 
         <div id="viewer" data-book="@Model.CurrentBook.FilePath"></div>
-    </div>
+    </section>
 }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/epubjs/dist/epub.min.js"></script>
@@ -50,47 +83,81 @@
             rendition.prev();
         });
 
-        book.ready.then(() => {
-            document.getElementById("page-info").textContent =
-                "Kniha je připravena";
+        const settingsKey = "readhouse.reader.settings.v1";
+        const settingsPanel = document.getElementById("reader-settings");
+        const settingsToggle = document.getElementById("reader-settings-toggle");
+        const fontSizeInput = document.getElementById("reader-font-size");
+        const fontSizeValue = document.getElementById("reader-font-size-value");
+        const fontFamilySelect = document.getElementById("reader-font-family");
+        const darkModeInput = document.getElementById("reader-dark-mode");
+        const settingsStatus = document.getElementById("reader-settings-status");
+        const readerPage = document.getElementById("reader-page");
+        const availableFonts = Array.from(fontFamilySelect.options, option => option.value);
+
+        let savedSettings = {};
+        try {
+            const parsedSettings = JSON.parse(localStorage.getItem(settingsKey) || "{}");
+            if (parsedSettings && typeof parsedSettings === "object" && !Array.isArray(parsedSettings)) {
+                savedSettings = parsedSettings;
+            }
+        } catch (error) {
+            console.warn("Uložená nastavení čtečky nelze načíst; použijí se výchozí hodnoty.", error);
+        }
+
+        const savedFontSize = Number(savedSettings.fontSize);
+        if (Number.isFinite(savedFontSize)) {
+            fontSizeInput.value = String(Math.min(32, Math.max(14, savedFontSize)));
+        }
+        if (availableFonts.includes(savedSettings.fontFamily)) {
+            fontFamilySelect.value = savedSettings.fontFamily;
+        }
+        darkModeInput.checked = savedSettings.darkMode === true;
+
+        rendition.themes.register("readhouse-light", {
+            body: { "background-color": "#ffffff", color: "#252525" },
+            html: { "background-color": "#ffffff" }
         });
+        rendition.themes.register("readhouse-dark", {
+            html: { "background-color": "#20212a !important" },
+            body: { "background-color": "#20212a !important", color: "#e9e7ef !important" },
+            "body *": { color: "#e9e7ef !important" },
+            "a, a *": { color: "#b8aaff !important" }
+        });
+
+        const applyReaderSettings = () => {
+            const fontSize = Number(fontSizeInput.value);
+            const fontFamily = fontFamilySelect.value;
+            const darkMode = darkModeInput.checked || document.body.classList.contains("dark-mode");
+
+            rendition.themes.fontSize(`${fontSize}px`);
+            rendition.themes.font(fontFamily);
+            rendition.themes.select(darkMode ? "readhouse-dark" : "readhouse-light");
+            readerPage.classList.toggle("reader-dark", darkMode);
+            fontSizeValue.value = `${fontSize} px`;
+
+            try {
+                localStorage.setItem(settingsKey, JSON.stringify({ fontSize, fontFamily, darkMode }));
+                settingsStatus.textContent = "Nastavení uloženo.";
+            } catch (error) {
+                console.error("Nastavení čtečky se nepodařilo uložit.", error);
+                settingsStatus.textContent = "Nastavení se nepodařilo uložit v tomto prohlížeči.";
+            }
+        };
+
+        settingsToggle.addEventListener("click", () => {
+            const isExpanded = settingsToggle.getAttribute("aria-expanded") === "true";
+            settingsToggle.setAttribute("aria-expanded", String(!isExpanded));
+            settingsPanel.hidden = isExpanded;
+        });
+        fontSizeInput.addEventListener("input", applyReaderSettings);
+        fontFamilySelect.addEventListener("change", applyReaderSettings);
+        darkModeInput.addEventListener("change", applyReaderSettings);
+
+        book.ready.then(() => {
+            document.getElementById("page-info").textContent = "Kniha je připravena";
+            applyReaderSettings();
+        });
+
+        document.addEventListener("readhouse:themechange", applyReaderSettings);
     }
 </script>
-
-<style>
-    .reader-page {
-        max-width: 1100px;
-        margin: 30px auto;
-        padding: 20px;
-    }
-
-    .reader-header {
-        text-align: center;
-        margin-bottom: 25px;
-    }
-
-    .reader-controls {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        gap: 20px;
-        margin-bottom: 20px;
-    }
-
-    .reader-controls button {
-        padding: 10px 20px;
-        border: none;
-        border-radius: 10px;
-        background: #7960f5;
-        color: white;
-        cursor: pointer;
-    }
-
-    #viewer {
-        width: 100%;
-        height: 700px;
-        background: white;
-        border-radius: 12px;
-        overflow: hidden;
-    }
-</style>
