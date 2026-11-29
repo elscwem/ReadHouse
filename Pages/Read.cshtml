@@ -51,7 +51,6 @@
             <span id="page-info" role="status">Načítání knihy...</span>
             <button id="next" type="button" aria-label="Další stránka">›</button>
         </div>
-
         <div id="viewer" data-book="@Model.CurrentBook.FilePath"></div>
     </section>
 }
@@ -136,7 +135,7 @@
             fontSizeValue.value = `${fontSize} px`;
 
             try {
-                localStorage.setItem(settingsKey, JSON.stringify({ fontSize, fontFamily, darkMode }));
+                localStorage.setItem(settingsKey, JSON.stringify({ fontSize, fontFamily, darkMode: darkModeInput.checked }));
                 settingsStatus.textContent = "Nastavení uloženo.";
             } catch (error) {
                 console.error("Nastavení čtečky se nepodařilo uložit.", error);

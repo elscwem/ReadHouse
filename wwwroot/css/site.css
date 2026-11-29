@@ -132,11 +132,21 @@ a {
     transition: background 0.2s, color 0.2s;
 }
 
-    .side-link span {
-        width: 22px;
-        text-align: center;
-        font-size: 19px;
-    }
+.side-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s ease;
+}
+
+.side-link:hover .side-icon {
+    transform: translateX(2px);
+}
 
     .side-link:hover,
     .side-link.active {
@@ -370,9 +380,10 @@ a {
         font-size: 12px;
     }
 
-        .side-link span {
-            width: auto;
-            font-size: 15px;
+        .side-link .side-icon {
+            width: 18px;
+            height: 18px;
+            flex-basis: 18px;
         }
 
     .main-area {
@@ -1024,13 +1035,13 @@ a {
         height: 160px;
     }
 
-}
+    }
 
 
 
 
 
-.book-card {
+    .book-card {
     display: block;
     text-decoration: none;
     color: inherit;
@@ -1453,3 +1464,4 @@ body.dark-mode .app-footer { border-color: var(--border); }
     color: #e05260;
     font-size: 13px;
 }
+
