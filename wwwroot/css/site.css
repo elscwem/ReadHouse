@@ -999,3 +999,92 @@ a {
 
 }
 
+
+
+
+
+.book-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+}
+
+    .book-card:hover {
+        transform: translateY(-4px);
+    }
+
+    /* REGISTRATION PAGE */
+
+.register-container {
+    max-width: 480px;
+    margin: 60px auto;
+    padding: 40px;
+    background: white;
+    border-radius: 24px;
+    box-shadow: 0 10px 40px rgba(80, 60, 150, 0.10);
+}
+
+.register-container h1 {
+    text-align: center;
+    font-size: 32px;
+    color: #25233f;
+    margin-bottom: 10px;
+}
+
+.register-container p {
+    text-align: center;
+    color: #85839a;
+    margin-bottom: 30px;
+}
+
+.register-container form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.register-container label {
+    font-weight: 600;
+    color: #39364f;
+    margin-top: 8px;
+}
+
+.register-container input {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid #e5e2ef;
+    border-radius: 12px;
+    background: #faf9fd;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+.register-container input:focus {
+    outline: none;
+    border-color: #7960f5;
+    box-shadow: 0 0 0 3px rgba(121, 96, 245, 0.12);
+}
+
+.register-container button {
+    margin-top: 18px;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: #7960f5;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.register-container button:hover {
+    background: #654be5;
+    transform: translateY(-2px);
+}
+
+.register-container .text-danger {
+    color: #e05260;
+    font-size: 13px;
+}

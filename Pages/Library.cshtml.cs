@@ -1,46 +1,95 @@
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.Mvc;
+using MySqlConnector;
 
 namespace ReadHouse.Pages
 {
     public class LibraryModel : PageModel
     {
-        [BindProperty(SupportsGet = true)]
-        public string SearchTerm { get; set; } = string.Empty;
-  
-    public List<Book> Books { get; set; } = new();
+        private readonly IConfiguration _configuration;
 
-        public void OnGet()
+        public LibraryModel(IConfiguration configuration)
         {
-            var allBooks = new List<Book>
-        {
-            new Book { Title = "Harry Potter and the Philosopher's Stone", Author = "J. K. Rowling", Language = "English" },
-            new Book { Title = "The Little Prince", Author = "Antoine de Saint-Exupéry", Language = "English" },
-            new Book { Title = "Animal Farm", Author = "George Orwell", Language = "English" },
-            new Book { Title = "Pride and Prejudice", Author = "Jane Austen", Language = "English" },
-            new Book { Title = "Alice's Adventures in Wonderland", Author = "Lewis Carroll", Language = "English" }
-        };
-
-            if (!string.IsNullOrWhiteSpace(SearchTerm))
-            {
-                Books = allBooks
-                    .Where(book =>
-                        book.Title.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase) ||
-                        book.Author.Contains(SearchTerm, StringComparison.OrdinalIgnoreCase))
-                    .ToList();
-            }
-            else
-            {
-                Books = allBooks;
-            }
+            _configuration = configuration;
         }
 
-        public class Book
+        [BindProperty(SupportsGet = true)]
+        public string SearchTerm { get; set; } = string.Empty;
+
+        public List<Book> Books { get; set; } = new();
+
+        public string? ErrorMessage { get; set; }
+
+        public async Task OnGetAsync()
         {
-            public string Title { get; set; } = string.Empty;
-            public string Author { get; set; } = string.Empty;
-            public string Language { get; set; } = string.Empty;
+            string connectionString =
+                _configuration.GetConnectionString("DefaultConnection")!;
+
+            try
+            {
+                await using var connection =
+                    new MySqlConnection(connectionString);
+
+                await connection.OpenAsync();
+
+                string sql = @"
+                    SELECT Id, Title, Author, Genre, Description,
+                           FilePath, CoverPath, FileFormat, PublicationYear
+                    FROM Books
+                    WHERE (@search = ''
+                       OR Title LIKE @pattern
+                       OR Author LIKE @pattern)
+                    ORDER BY Title;";
+
+                await using var command = new MySqlCommand(sql, connection);
+
+                command.Parameters.AddWithValue("@search", SearchTerm);
+                command.Parameters.AddWithValue(
+                    "@pattern", $"%{SearchTerm}%");
+
+                await using var reader = await command.ExecuteReaderAsync();
+
+                while (await reader.ReadAsync())
+                {
+                    Books.Add(new Book
+                    {
+                        Id = reader.GetInt32("Id"),
+                        Title = reader.GetString("Title"),
+                        Author = reader.GetString("Author"),
+                        Genre = reader.IsDBNull(reader.GetOrdinal("Genre"))
+                            ? ""
+                            : reader.GetString("Genre"),
+                        Description = reader.IsDBNull(reader.GetOrdinal("Description"))
+                            ? ""
+                            : reader.GetString("Description"),
+                        FilePath = reader.GetString("FilePath"),
+                        CoverPath = reader.IsDBNull(reader.GetOrdinal("CoverPath"))
+                            ? ""
+                            : reader.GetString("CoverPath"),
+                        FileFormat = reader.GetString("FileFormat"),
+                        PublicationYear = reader.IsDBNull(reader.GetOrdinal("PublicationYear"))
+                            ? null
+                            : reader.GetInt32("PublicationYear")
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                ErrorMessage = ex.Message;
+            }
         }
     }
 
+    public class Book
+    {
+        public int Id { get; set; }
+        public string Title { get; set; } = "";
+        public string Author { get; set; } = "";
+        public string Genre { get; set; } = "";
+        public string Description { get; set; } = "";
+        public string FilePath { get; set; } = "";
+        public string CoverPath { get; set; } = "";
+        public string FileFormat { get; set; } = "";
+        public int? PublicationYear { get; set; }
+    }
 }

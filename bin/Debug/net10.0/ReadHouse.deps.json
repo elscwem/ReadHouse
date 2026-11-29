@@ -18,7 +18,8 @@
         "runtime": {
           "lib/net10.0/MySqlConnector.dll": {
             "assemblyVersion": "2.0.0.0",
-            "fileVersion": "2.6.2.0"
+            "fileVersion": "2.6.2.0",
+            "localPath": "MySqlConnector.dll"
           }
         }
       }

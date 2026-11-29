@@ -1,0 +1,96 @@
+﻿@page
+@model ReadHouse.Pages.ReadModel
+
+@{
+    ViewData["Title"] = Model.CurrentBook?.Title ?? "Čtečka";
+}
+
+@if (Model.CurrentBook != null)
+{
+    <div class="reader-page">
+        <div class="reader-header">
+            <h2>@Model.CurrentBook.Title</h2>
+            <p>@Model.CurrentBook.Author</p>
+        </div>
+
+        <div class="reader-controls">
+            <button id="prev">Předchozí</button>
+            <span id="page-info">Načítání knihy...</span>
+            <button id="next">Další</button>
+        </div>
+
+        <div id="viewer" data-book="@Model.CurrentBook.FilePath"></div>
+    </div>
+}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/epubjs/dist/epub.min.js"></script>
+
+<script>
+    const viewer = document.getElementById("viewer");
+
+    if (viewer) {
+        const bookPath = viewer.dataset.book;
+
+        const book = ePub();
+        book.open(bookPath, "epub");
+
+        const rendition = book.renderTo("viewer", {
+            width: "100%",
+            height: "700px",
+            spread: "none"
+        });
+
+        rendition.display();
+
+        document.getElementById("next").addEventListener("click", () => {
+            rendition.next();
+        });
+
+        document.getElementById("prev").addEventListener("click", () => {
+            rendition.prev();
+        });
+
+        book.ready.then(() => {
+            document.getElementById("page-info").textContent =
+                "Kniha je připravena";
+        });
+    }
+</script>
+
+<style>
+    .reader-page {
+        max-width: 1100px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .reader-header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    .reader-controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .reader-controls button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 10px;
+        background: #7960f5;
+        color: white;
+        cursor: pointer;
+    }
+
+    #viewer {
+        width: 100%;
+        height: 700px;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+</style>
