@@ -1465,3 +1465,22 @@ body.dark-mode .app-footer { border-color: var(--border); }
     font-size: 13px;
 }
 
+
+
+.add-book-button {
+    display: inline-block;
+    padding: 13px 22px;
+    background: #8061f5;
+    color: white;
+    text-decoration: none;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+    .add-book-button:hover {
+        background: #6948e8;
+        color: white;
+        transform: translateY(-2px);
+    }

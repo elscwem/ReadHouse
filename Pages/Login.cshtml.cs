@@ -59,7 +59,7 @@ public class LoginModel : PageModel
             await connection.OpenAsync();
 
             await using var command = new MySqlCommand(
-                "SELECT Username, Email, PasswordHash FROM Users WHERE Email = @Email LIMIT 1",
+                "SELECT Id, Username, Email, PasswordHash FROM Users WHERE Email = @Email LIMIT 1",
                 connection);
             command.Parameters.AddWithValue("@Email", Email);
 
@@ -70,10 +70,12 @@ public class LoginModel : PageModel
                 return Page();
             }
 
+            var userId = reader.GetInt32("Id").ToString();
             var username = reader.GetString("Username");
             var email = reader.GetString("Email");
             var claims = new[]
             {
+                new Claim(ClaimTypes.NameIdentifier, userId),
                 new Claim(ClaimTypes.Name, username),
                 new Claim(ClaimTypes.Email, email)
             };

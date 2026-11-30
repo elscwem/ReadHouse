@@ -1,6 +1,7 @@
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using MySqlConnector;
+using System.Security.Claims;
 
 namespace ReadHouse.Pages
 {
@@ -20,8 +21,14 @@ namespace ReadHouse.Pages
 
         public string? ErrorMessage { get; set; }
 
-        public async Task OnGetAsync()
+        public async Task<IActionResult> OnGetAsync()
         {
+            if (User.Identity?.IsAuthenticated != true)
+                return RedirectToPage("/Login");
+
+            string userId = User.FindFirstValue(
+                ClaimTypes.NameIdentifier)!;
+
             string connectionString =
                 _configuration.GetConnectionString("DefaultConnection")!;
 
@@ -33,21 +40,29 @@ namespace ReadHouse.Pages
                 await connection.OpenAsync();
 
                 string sql = @"
-                    SELECT Id, Title, Author, Genre, Description,
-                           FilePath, CoverPath, FileFormat, PublicationYear
-                    FROM Books
-                    WHERE (@search = ''
-                       OR Title LIKE @pattern
-                       OR Author LIKE @pattern)
-                    ORDER BY Title;";
+                    SELECT b.Id, b.Title, b.Author, b.Genre,
+                           b.Description, b.FilePath, b.CoverPath,
+                           b.FileFormat, b.PublicationYear
+                    FROM Books b
+                    INNER JOIN UserBooks ub ON b.Id = ub.BookId
+                    WHERE ub.UserId = @userId
+                    AND (
+                        @search = ''
+                        OR b.Title LIKE @pattern
+                        OR b.Author LIKE @pattern
+                    )
+                    ORDER BY ub.AddedAt DESC;";
 
-                await using var command = new MySqlCommand(sql, connection);
+                await using var command =
+                    new MySqlCommand(sql, connection);
 
+                command.Parameters.AddWithValue("@userId", userId);
                 command.Parameters.AddWithValue("@search", SearchTerm);
                 command.Parameters.AddWithValue(
                     "@pattern", $"%{SearchTerm}%");
 
-                await using var reader = await command.ExecuteReaderAsync();
+                await using var reader =
+                    await command.ExecuteReaderAsync();
 
                 while (await reader.ReadAsync())
                 {
@@ -72,10 +87,13 @@ namespace ReadHouse.Pages
                             : reader.GetInt32("PublicationYear")
                     });
                 }
+
+                return Page();
             }
             catch (Exception ex)
             {
                 ErrorMessage = ex.Message;
+                return Page();
             }
         }
     }

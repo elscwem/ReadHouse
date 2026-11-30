@@ -1,7 +1,11 @@
 wwwroot\books\1.epub
 wwwroot\books\12.epub
 wwwroot\books\123.epub
+wwwroot\books\c265a157daa3497ba9022d2b10e82aae.epub
+wwwroot\books\f3d727e1b93a45bab9e784c39522fa14.epub
 wwwroot\books\romeo-and-juliet.epub
+wwwroot\covers\225bd3d0d7be40bfb7991e828cf0a47a.jpg
+wwwroot\covers\fcd597e435834c9893ffc9ebe75e8b3c.jpg
 wwwroot\css\site.css
 wwwroot\favicon.ico
 wwwroot\js\site.js

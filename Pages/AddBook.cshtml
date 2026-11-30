@@ -1,0 +1,39 @@
+﻿@page
+@model ReadHouse.Pages.AddBookModel
+
+<div class="register-container">
+    <h1>Přidat knihu</h1>
+    <p>Přidej vlastní knihu do své osobní knihovny.</p>
+
+    <form method="post" enctype="multipart/form-data">
+
+        <label>Název knihy</label>
+        <input asp-for="Title" placeholder="Například Harry Potter" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+
+        <label>Autor</label>
+        <input asp-for="Author" placeholder="Jméno autora" />
+        <span asp-validation-for="Author" class="text-danger"></span>
+
+        <label>Žánr</label>
+        <input asp-for="Genre" placeholder="Například Fantasy" />
+
+        <label>Popis knihy</label>
+        <textarea asp-for="Description" placeholder="Krátký popis knihy"></textarea>
+
+        <label>Soubor knihy (EPUB)</label>
+        <input asp-for="BookFile" type="file" accept=".epub" />
+        <span asp-validation-for="BookFile" class="text-danger"></span>
+
+        <label>Obálka knihy (nepovinné)</label>
+        <input asp-for="CoverFile" type="file" accept="image/*" />
+
+        <button type="submit">Přidat do knihovny</button>
+
+    </form>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <p class="text-danger">@Model.ErrorMessage</p>
+    }
+</div>

@@ -190,5 +190,5 @@ C:\Users\user\AppData\Local\Temp\ReadHouseProfileRollbackValidation\ReadHouse.ru
 C:\Users\user\AppData\Local\Temp\ReadHouseProfileRollbackValidation\ReadHouse.runtimeconfig.dev.json
 C:\Users\user\AppData\Local\Temp\ReadHouseProfileRollbackValidation\ReadHouse.dll
 C:\Users\user\AppData\Local\Temp\ReadHouseProfileRollbackValidation\ReadHouse.pdb
-C:\Users\user\source\repos\repos\ReadHouse\ReadHouse\obj\Debug\net10.0\compressed\cuwg1quvpd-{0}-chh57ojf2p-chh57ojf2p.gz
 C:\Users\user\source\repos\repos\ReadHouse\ReadHouse\obj\Debug\net10.0\staticwebassets.upToDateCheck.txt
+C:\Users\user\source\repos\repos\ReadHouse\ReadHouse\obj\Debug\net10.0\compressed\cuwg1quvpd-{0}-xkah7bu2xv-xkah7bu2xv.gz

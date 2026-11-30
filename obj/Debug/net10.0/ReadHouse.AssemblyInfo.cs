@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ReadHouse")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+54efadbf3a41dd960b9009418bb8babf2bb3347d")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e9fe03074bd0509748b4e81922df2ade8a417680")]
 [assembly: System.Reflection.AssemblyProductAttribute("ReadHouse")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ReadHouse")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
